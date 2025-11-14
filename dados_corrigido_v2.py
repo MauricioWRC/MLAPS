@@ -38,7 +38,7 @@ except Exception:
     RMSE = lambda y, p: float(np.sqrt(np.mean(np.square(np.asarray(y) - np.asarray(p)))))
 
 # ====== PARÂMETROS ======
-ANOS_FUTURO = 1
+ANOS_FUTURO = 10
 HORAS = [12]                  # ex.: [0,6,12,18]
 N_ESTIMATORS = 1200
 N_JOBS = -1
@@ -413,6 +413,65 @@ def salvar_relatorio(arq_info, resumo_exec, treino_metrics, linhas_unificadas, l
         txt.append(f"  > {c['etapa']}: {c['tempo_s']:.1f}s | RSS {c['rss_humano']} | PyCur {c['py_current_humano']} | PyPeak {c['py_peak_humano']}")
     Path("relatorio_execucao.txt").write_text("\n".join(txt), encoding="utf-8")
     log.info("relatorio_execucao.txt gerado.")
+
+
+# def main():
+#     # === CONFIG ===
+#     ARQUIVO_UNICO = "csv_unificado.csv"  # ajuste o nome se necessário
+#     print(f"Lendo arquivo único: {ARQUIVO_UNICO}...")
+
+#     # 1) Carregar CSV
+#     df = _read_csv_fast(ARQUIVO_UNICO)
+
+#     # 2) Limpeza básica das colunas
+#     df = limpar_valores(df)
+#     df = df.sort_values(["DataHora"])
+
+#     # Preencher vazios com zero, igual no original
+#     num_cols = df.select_dtypes(include=[np.number]).columns
+#     obj_cols = df.select_dtypes(exclude=[np.number]).columns
+#     df[num_cols] = df[num_cols].fillna(0)
+#     df[obj_cols] = df[obj_cols].fillna("0")
+
+#     medidor = Medidor()
+#     print("Preparando histórico e binarizando DiaSemChuva...")
+#     modelo = PrevisorQueimadas()
+#     hist = modelo.preparar_basico(df)  # inclui binarização de DiaSemChuva
+
+#     # 3) Treino do modelo
+#     print("Iniciando treino do modelo...")
+#     df_train = hist.dropna(subset=["FRP"])
+#     train_agg = modelo._agregar_treino(df_train)
+#     X = train_agg[modelo.cat_cols + modelo.num_cols]
+#     y = train_agg["FRP"].astype("float32")
+#     X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=RANDOM_STATE)
+
+#     if modelo.backend == "lgbm":
+#         for c in modelo.cat_cols:
+#             X_tr[c] = X_tr[c].astype("category")
+#             X_te[c] = X_te[c].astype("category")
+#         modelo.model.fit(X_tr, y_tr, categorical_feature=modelo.cat_cols)
+#         y_pr = modelo.model.predict(X_te)
+#     else:
+#         modelo.pipe.fit(X_tr, y_tr)
+#         y_pr = modelo.pipe.predict(X_te)
+
+#     print(f"Métricas:")
+#     print(f" - MAE={mean_absolute_error(y_te, y_pr):.3f}")
+#     print(f" - RMSE={RMSE(y_te, y_pr):.3f}")
+#     print(f" - R²={r2_score(y_te, y_pr):.3f}")
+
+#     modelo._hist = hist  # salvar histórico para as previsões futuras
+
+#     # 4) Gerar previsões para 10 anos futuros
+#     print("Gerando previsões futuras (10 anos)...")
+#     out_path, linhas_previstas = modelo.prever_10_anos(medidor)
+#     print(f"Previsão concluída. Arquivo salvo em: {out_path}")
+#     print(f"Total de linhas previstas: {linhas_previstas:,}")
+
+#     # 5) Resumo de execução (opcional)
+#     resumo = medidor.resumo()
+#     print(f"Tempo total: {resumo['tempo_total_s']:.2f}s")
 
 def main():
     medidor = Medidor()
